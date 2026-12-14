@@ -1,5 +1,5 @@
 /* Service worker: guarda o app e o emulador (js-dos) para jogar offline. */
-const VERSION = "carmen-ptbr-v1";
+const VERSION = "carmen-ptbr-v2";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 const CDN_HOSTS = ["cdn.jsdelivr.net", "unpkg.com", "js-dos.com"];
 
@@ -18,12 +18,13 @@ self.addEventListener("fetch", e => {
   if (!isCdn && !isOwn) return;
   e.respondWith(caches.open(VERSION).then(async cache => {
     const hit = await cache.match(req, { ignoreSearch: isOwn });
-    if (hit) return hit;
+    if (hit && isCdn) return hit;
     try {
       const res = await fetch(req);
       if (res && (res.ok || res.type === "opaque")) cache.put(req, res.clone());
       return res;
     } catch (err) {
+      if (hit) return hit;
       if (req.mode === "navigate") { const h = await cache.match("./index.html"); if (h) return h; }
       throw err;
     }
