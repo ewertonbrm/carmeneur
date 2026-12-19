@@ -111,6 +111,16 @@ legend{padding:0 6px;color:var(--dim);font-size:13px}
     <label class="opt"><input type="radio" name="mode" value="original"><span><b>Original</b><span class="small">Com o sono e o prazo de 144 horas.</span></span></label>
   </fieldset>
 
+  <fieldset>
+    <legend>Video (cores)</legend>
+    <select id="video" style="min-height:44px;border-radius:10px;background:var(--key);color:var(--fg);border:1px solid var(--line);padding:0 10px;font:inherit">
+      <option value="ega" selected>EGA (16 cores, recomendado)</option>
+      <option value="">CGA (rosa e ciano, o padrao antigo)</option>
+      <option value="egah">EGA alta resolucao</option>
+    </select>
+    <span class="small">Tandy e Hercules ficam com a tela quebrada neste emulador, por isso nao estao na lista.</span>
+  </fieldset>
+
   <label class="opt"><input type="checkbox" id="kbAuto" checked><span><b>Abrir o teclado na tela ao iniciar</b><span class="small">O jogo pede seu nome logo no comeco. Depois voce fecha e abre pelos botoes.</span></span></label>
 
   <button class="btn accent" id="go" type="button" disabled>Jogar</button>
@@ -153,7 +163,7 @@ legend{padding:0 6px;color:var(--dim);font-size:13px}
 
 <script>
 "use strict";
-var APP_VERSION = "v6";
+var APP_VERSION = "v7";
 var CDN = ["emu/"];
 var SAVE_KEY = "carmen_europe_ptbr_saves_v1";
 
@@ -491,7 +501,7 @@ async function start() {
     if (saved) { try { await withTimeout(emu.fs.extract(blobUrl(saved)), 15000, "salvamento"); } catch (e) {} }
     emu.fs.createFile("CARMEN.EXE", files["CARMEN.EXE"].data);
     status("Iniciando o jogo...");
-    ci = await withTimeout(emu.main(["-c", "CARMEN.EXE"]), 30000, "o jogo nao iniciou");
+    ci = await withTimeout(emu.main(["-c", "CARMEN.EXE" + ($("#video").value ? " " + $("#video").value : "")]), 30000, "o jogo nao iniciou");
     status(patched || mode === "original" ? "" : "Aviso: este CARMEN.EXE nao e o traduzido; o modo de tempo nao foi aplicado.");
     if (autoKb) showVkb(true);
     setInterval(saveNow, 15000);
